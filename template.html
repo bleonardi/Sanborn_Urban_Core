@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanborn Fire Insurance Maps: Cincinnati, Newport, Bellevue, Dayton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>:root{--text:#1a1a1a;--muted:#4a4a4a;--faint:#888;--border:#e8e8e8;--accent:#2c3e50;--r:6px}
+html,body,#m{height:100%;margin:0}body{font:14px/1.5 Lato,"Helvetica Neue",Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+#c{position:absolute;z-index:1000;top:10px;right:10px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 16px;border-radius:10px;border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.08);width:250px;max-width:calc(100vw - 40px)}
+#c h1{font:700 1.05rem "Source Serif 4",Georgia,serif;margin:0 0 2px;letter-spacing:-.01em}
+#c .sub{font-size:12px;color:var(--faint);margin-bottom:10px}
+#c h2{font:700 11px Lato,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 5px}
+#c button{margin:0 3px 3px 0;padding:5px 10px;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:var(--r);font:inherit;font-size:13px;cursor:pointer;transition:all .14s ease}
+#c button:hover{border-color:var(--accent);color:var(--accent)}#c button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#c input[type=range]{width:100%;accent-color:var(--accent)}#c label{display:block;font-size:13px;color:var(--text)}#c label input{accent-color:var(--accent);margin-right:6px}
+#n{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.45}#n a{color:var(--accent)}
+.leaflet-control-attribution{font-size:10px}</style></head><body><div id="m"></div>
+<div id="c"><h1>Sanborn Fire Insurance Maps</h1><div class="sub">Cincinnati urban core &amp; Northern Kentucky</div>
+<h2>Cincinnati sheets</h2><span id="b"></span><button id="off">Off</button>
+<h2>Northern Kentucky, 1909/10</h2><label><input type="checkbox" id="ny">Newport, Bellevue, Dayton</label>
+<h2>Sheet opacity</h2><input id="o" type="range" min="0" max="1" step=".05" value=".85">
+<h2>Base map</h2><button id="im">Satellite</button><button id="st" class="on">Streets</button>
+<div id="n">Zoom in to 14+ to see sheets. Cincinnati sheets: <a href="https://oldinsurancemaps.net">OldInsuranceMaps.net</a> / Library of Congress. Kentucky sheets: University of Kentucky Libraries, georeferenced by hand; 70 sheets, some approximate. Covington not yet included.</div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const D=/*DATA*/;const KY=/*KY*/;
+const m=L.map('m',{maxZoom:20}).setView([39.108,-84.525],15);
+const img=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
+const st=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:'Esri'}).addTo(m);
+m.createPane('s').style.zIndex=300;
+const groups={};let cur=null,op=.85;
+function ensure(e){if(!groups[e])groups[e]=L.layerGroup(D[e].map(([u,b])=>L.tileLayer(u,{pane:'s',bounds:[[b[1],b[0]],[b[3],b[2]]],minZoom:14,maxNativeZoom:19,maxZoom:20,opacity:op,errorTileUrl:"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="})));return groups[e]}
+function mark(){document.querySelectorAll('#b button').forEach(x=>x.classList.toggle('on',x.dataset.e==cur));document.getElementById('off').classList.toggle('on',!cur)}
+function show(e){Object.values(groups).forEach(g=>m.removeLayer(g));cur=e;if(e){const g=ensure(e);g.eachLayer(l=>l.setOpacity(op));g.addTo(m)}mark()}
+const b_=document.getElementById('b');Object.keys(D).forEach(e=>{const b=document.createElement('button');b.textContent=e;b.dataset.e=e;b.onclick=()=>show(e);b_.appendChild(b)});
+document.getElementById('off').onclick=()=>show(null);
+const o=document.getElementById('o');o.oninput=()=>{op=+o.value;if(cur)groups[cur].eachLayer(l=>l.setOpacity(op));nyg.eachLayer(l=>l.setOpacity(op))};
+const im=document.getElementById('im'),stb=document.getElementById('st');
+im.onclick=()=>{m.removeLayer(st);img.addTo(m);im.classList.add('on');stb.classList.remove('on')};
+stb.onclick=()=>{m.removeLayer(img);st.addTo(m);stb.classList.add('on');im.classList.remove('on')};
+const nyg=L.layerGroup(KY.map(([f,b])=>L.imageOverlay(f,[[b[0],b[1]],[b[2],b[3]]],{pane:'s',opacity:op})));
+document.getElementById('ny').onchange=e=>{if(e.target.checked){nyg.addTo(m);m.setView([39.092,-84.493],16)}else m.removeLayer(nyg)};
+show('1950');
+if(/[?&]ny/.test(location.search)){const c=document.getElementById('ny');c.checked=true;c.dispatchEvent(new Event('change'))}
+</script></body></html>

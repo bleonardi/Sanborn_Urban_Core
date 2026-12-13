@@ -1,0 +1,91 @@
+{
+ "1": {
+  "dx": 0,
+  "dy": 0,
+  "rot": 0
+ },
+ "4": {
+  "note": "this should help w the rotation of 5+6"
+ },
+ "5": {
+  "status": "bad",
+  "note": "needs to be slightly skewed to match existing 2nd street",
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "6": {
+  "note": "needs to be slightly skewed to match existing 2nd street",
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "14": {
+  "note": "needs to be fully rotated",
+  "dx": 0,
+  "dy": 0,
+  "rot": 0
+ },
+ "15": {
+  "note": "needs to be fully rotated",
+  "dx": 0,
+  "dy": 0,
+  "rot": 0
+ },
+ "16": {
+  "note": "needs to be fully rotated",
+  "dx": 0,
+  "dy": 0,
+  "rot": 0
+ },
+ "34": {
+  "dx": 0,
+  "dy": 0,
+  "rot": 0
+ },
+ "35": {
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "36": {
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "37": {
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "38": {
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "40": {
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "41": {
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "44": {
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "45": {
+  "rot": 0,
+  "dx": 0,
+  "dy": 0
+ },
+ "106": {
+  "dx": 0,
+  "dy": 0,
+  "rot": 0
+ }
+}

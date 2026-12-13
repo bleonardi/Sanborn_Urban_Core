@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+scans/
+work/*
+!work/newport1910_georef*.json
+!work/newport1910_overlays.json
+!work/georef_review.json
+!work/key_fit.json
+work/*.bak*.json
+work/newport1910_georef*.bak*.json
