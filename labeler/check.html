@@ -39,7 +39,7 @@ function list(){document.getElementById('ls').innerHTML=S.map(s=>{const r=RV[s.i
  return `<div class="row ${s.id==sel?'sel':''}" onclick="pick(${s.id})"><b class="${c}">${s.id}</b> <span>${r.status||(s.approx?'approx':'')}</span> <span style="color:#888">${(r.dx||0)||(r.dy||0)?`(${r.dx||0},${r.dy||0})`:''}</span> ${r.note?'<i>'+r.note+'</i>':''}</div>`}).join('')}
 function setR(f){RV[sel]=Object.assign(RV[sel]||{},f);save();draw();pick(sel)}
 fetch('/api/sheets').then(r=>r.json()).then(d=>{S=d.sheets;RV=d.review||{};
- for(const s of S){O[s.id]=new RotImg(s.url,[[0,0],[1,1]],{opacity:op,interactive:true,zIndex:s.id==13?1:2}).on('click',()=>pick(s.id)).on('add',()=>draw());
+ for(const s of S){O[s.id]=new RotImg(s.url,[[0,0],[1,1]],{opacity:op,interactive:true,zIndex:s.id==14?1:2}).on('click',()=>pick(s.id)).on('add',()=>draw());
   T[s.id]=L.marker([0,0],{icon:L.divIcon({className:'',html:`<span class=lab>${s.id}</span>`,iconSize:[0,0]}),interactive:false})}
  draw();show();list()});
 document.getElementById('op').oninput=e=>{op=+e.target.value;draw()};

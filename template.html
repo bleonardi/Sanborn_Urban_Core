@@ -31,7 +31,7 @@ const Z=14,blank="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEA
 // Only layers inside the current view (and zoom>=14) are attached; hundreds of tile layers at once is what made it slow.
 function mk(e){return D[e].map(([u,b])=>({b:L.latLngBounds([b[1],b[0]],[b[3],b[2]]),l:L.tileLayer(u,{pane:'s',bounds:[[b[1],b[0]],[b[3],b[2]]],minZoom:Z,maxNativeZoom:19,maxZoom:20,opacity:op,errorTileUrl:blank,keepBuffer:1,updateWhenIdle:true})}))}
 function ensure(e){if(!groups[e])groups[e]=mk(e);return groups[e]}
-const kyL=KY.map(([f,b,id])=>({b:L.latLngBounds([b[0],b[1]],[b[2],b[3]]),l:L.imageOverlay(f,[[b[0],b[1]],[b[2],b[3]]],{pane:'s',opacity:op,zIndex:id==13?1:2})}));
+const kyL=KY.map(([f,b,id])=>({b:L.latLngBounds([b[0],b[1]],[b[2],b[3]]),l:L.imageOverlay(f,[[b[0],b[1]],[b[2],b[3]]],{pane:'s',opacity:op,zIndex:id==14?1:2})}));
 let kyOn=false;
 function sync(){const v=m.getBounds().pad(.1),ok=m.getZoom()>=Z;
  for(const e in groups){const on=e==cur;groups[e].forEach(o=>{const w=on&&ok&&v.intersects(o.b);if(w&&!m.hasLayer(o.l))o.l.addTo(m);else if(!w&&m.hasLayer(o.l))m.removeLayer(o.l)})}
