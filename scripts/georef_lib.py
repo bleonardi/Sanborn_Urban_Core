@@ -45,7 +45,7 @@ def overlay_check(img_path,A,S,out,names=None,scale=1.0):
             c=np.round(pts[len(pts)//2]).astype(int)
             if 0<=c[0]<w and 0<=c[1]<h: cv2.putText(im,n,tuple(c),cv2.FONT_HERSHEY_SIMPLEX,0.6,(0,0,255),2)
     cv2.imwrite(out,cv2.resize(im,None,fx=scale,fy=scale))
-def warp(img_path,A,out_png,mpp=0.5):
+def warp(img_path,A,out_png,mpp=0.5,mask=()):
     """Warp pixel image to north-up RGBA PNG in Web Mercator; returns bounds (lon_w,lat_s,lon_e,lat_n)."""
     im=cv2.imread(img_path); h,w=im.shape[:2]
     corners=np.array([[0,0],[w,0],[w,h],[0,h]],np.float64)
@@ -54,5 +54,9 @@ def warp(img_path,A,out_png,mpp=0.5):
     # pixel->output px: ox=(X-x0)/mpp, oy=(y1-Y)/mpp
     T=np.array([[1/mpp,0,-x0/mpp],[0,-1/mpp,y1/mpp],[0,0,1]]); B=np.vstack([A,[0,0,1]]); M=(T@B)[:2]
     a=cv2.cvtColor(im,cv2.COLOR_BGR2BGRA); a[...,3]=255
+    for mk in mask:   # transparent inset regions (px of the scan): (x0,y0,x1,y1) rect or list of (x,y) polygon points
+        if len(mk)==4 and not hasattr(mk[0],'__len__'): a[mk[1]:mk[3],mk[0]:mk[2],3]=0
+        else:
+            al=np.ascontiguousarray(a[...,3]); cv2.fillPoly(al,[np.array(mk,np.int32)],0); a[...,3]=al
     o=cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_AREA if mpp>1 else cv2.INTER_LINEAR,borderValue=(0,0,0,0))
     cv2.imwrite(out_png,o); w0,s0=unmerc(x0,y0); e0,n0=unmerc(x1,y1); return [w0,s0,e0,n0]

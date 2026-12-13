@@ -27,17 +27,26 @@ const img=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Worl
 const st=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:'Esri'}).addTo(m);
 m.createPane('s').style.zIndex=300;
 const groups={};let cur=null,op=.85;
-function ensure(e){if(!groups[e])groups[e]=L.layerGroup(D[e].map(([u,b])=>L.tileLayer(u,{pane:'s',bounds:[[b[1],b[0]],[b[3],b[2]]],minZoom:14,maxNativeZoom:19,maxZoom:20,opacity:op,errorTileUrl:"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="})));return groups[e]}
+const Z=14,blank="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+// Only layers inside the current view (and zoom>=14) are attached; hundreds of tile layers at once is what made it slow.
+function mk(e){return D[e].map(([u,b])=>({b:L.latLngBounds([b[1],b[0]],[b[3],b[2]]),l:L.tileLayer(u,{pane:'s',bounds:[[b[1],b[0]],[b[3],b[2]]],minZoom:Z,maxNativeZoom:19,maxZoom:20,opacity:op,errorTileUrl:blank,keepBuffer:1,updateWhenIdle:true})}))}
+function ensure(e){if(!groups[e])groups[e]=mk(e);return groups[e]}
+const kyL=KY.map(([f,b,id])=>({b:L.latLngBounds([b[0],b[1]],[b[2],b[3]]),l:L.imageOverlay(f,[[b[0],b[1]],[b[2],b[3]]],{pane:'s',opacity:op,zIndex:id==13?1:2})}));
+let kyOn=false;
+function sync(){const v=m.getBounds().pad(.1),ok=m.getZoom()>=Z;
+ for(const e in groups){const on=e==cur;groups[e].forEach(o=>{const w=on&&ok&&v.intersects(o.b);if(w&&!m.hasLayer(o.l))o.l.addTo(m);else if(!w&&m.hasLayer(o.l))m.removeLayer(o.l)})}
+ kyL.forEach(o=>{const w=kyOn&&ok&&v.intersects(o.b);if(w&&!m.hasLayer(o.l))o.l.addTo(m);else if(!w&&m.hasLayer(o.l))m.removeLayer(o.l)})}
+m.on('moveend zoomend',sync);
 function mark(){document.querySelectorAll('#b button').forEach(x=>x.classList.toggle('on',x.dataset.e==cur));document.getElementById('off').classList.toggle('on',!cur)}
-function show(e){Object.values(groups).forEach(g=>m.removeLayer(g));cur=e;if(e){const g=ensure(e);g.eachLayer(l=>l.setOpacity(op));g.addTo(m)}mark()}
+function show(e){cur=e;if(e)ensure(e).forEach(o=>o.l.setOpacity(op));mark();sync()}
 const b_=document.getElementById('b');Object.keys(D).forEach(e=>{const b=document.createElement('button');b.textContent=e;b.dataset.e=e;b.onclick=()=>show(e);b_.appendChild(b)});
 document.getElementById('off').onclick=()=>show(null);
-const o=document.getElementById('o');o.oninput=()=>{op=+o.value;if(cur)groups[cur].eachLayer(l=>l.setOpacity(op));nyg.eachLayer(l=>l.setOpacity(op))};
+const o=document.getElementById('o');o.oninput=()=>{op=+o.value;if(cur)groups[cur].forEach(x=>x.l.setOpacity(op));kyL.forEach(x=>x.l.setOpacity(op))};
 const im=document.getElementById('im'),stb=document.getElementById('st');
 im.onclick=()=>{m.removeLayer(st);img.addTo(m);im.classList.add('on');stb.classList.remove('on')};
 stb.onclick=()=>{m.removeLayer(img);st.addTo(m);stb.classList.add('on');im.classList.remove('on')};
-const nyg=L.layerGroup(KY.map(([f,b])=>L.imageOverlay(f,[[b[0],b[1]],[b[2],b[3]]],{pane:'s',opacity:op})));
-document.getElementById('ny').onchange=e=>{if(e.target.checked){nyg.addTo(m);m.setView([39.092,-84.493],16)}else m.removeLayer(nyg)};
+document.getElementById('ny').onchange=e=>{kyOn=e.target.checked;if(kyOn)m.setView([39.092,-84.493],16);sync()};
 show('1950');
 if(/[?&]ny/.test(location.search)){const c=document.getElementById('ny');c.checked=true;c.dispatchEvent(new Event('change'))}
+if(/^#-?[\d.]+,-?[\d.]+,\d+/.test(location.hash)){const h=location.hash.slice(1).split(',');m.setView([+h[0],+h[1]],+h[2])}
 </script></body></html>
