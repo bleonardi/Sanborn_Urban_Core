@@ -13,7 +13,8 @@ html,body,#m{height:100%;margin:0}body{font:14px/1.5 Lato,"Helvetica Neue",Arial
 #c input[type=range]{width:100%;accent-color:var(--accent)}#c label{display:block;font-size:13px;color:var(--text)}#c label input{accent-color:var(--accent);margin-right:6px}
 #sf{display:flex;gap:4px;margin:0 0 4px}#sq{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--border);border-radius:var(--r);font:inherit;font-size:13px}#sf button{margin:0}#sm{font-size:12px;color:var(--faint);min-height:0;margin-bottom:4px}
 #nm{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:1000;background:rgba(255,255,255,.96);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 2px 10px rgba(0,0,0,.18);padding:8px 14px;font:13px/1.4 Lato,sans-serif;color:var(--text);max-width:80vw;text-align:center;display:none;pointer-events:none}
-@media(max-width:640px){#nm.tag{bottom:46px;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:2px 8px}}
+@media(max-width:640px){#nm{transition:opacity .5s ease}
+#nm.tag{bottom:46px;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:2px 8px}}
 #nm.tag{padding:3px 10px;font-size:11.5px;background:rgba(255,255,255,.85);box-shadow:none;color:var(--muted,#555)}
 #n{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.45}#n a{color:var(--accent)}
 #tg{float:right;margin:0 0 0 8px!important;width:28px;height:28px;padding:0!important;line-height:1;font-size:18px!important}#c.col{width:auto;padding:10px 12px}#c.col #cb,#c.col .sub{display:none}#c.col h1{margin:0;font-size:.95rem}.leaflet-pane.old{filter:grayscale(1) contrast(1.05)}#fb{font-size:12px;color:var(--accent);margin-top:6px;min-height:0}#fb i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px;border-radius:2px;background:#9a9a9a;border:1px solid #6e6e6e}.clean #m{background:#fff}.clean .leaflet-pane[class*=leaflet-e]{mix-blend-mode:multiply}.clean.hand .leaflet-pane[class*=leaflet-e]{mix-blend-mode:normal}
@@ -65,10 +66,10 @@ function noSheet(){const nm=document.getElementById('nm');
  if(any){const f=fcK&&kyOn&&kon(fcK)?fcK:null;
   if(!f){tagKey=null;if(nm.className=='tag')nm.style.display='none';return}
   const key=f.id+'|'+f.set+'|'+cur;if(key===tagKey)return;tagKey=key;   // tag only when the sheet or era changes, then fades after a moment
-  const n=+String(f.id).replace(/\D/g,'');nm.className='tag';nm.textContent=n>=75?'Fort Thomas sheet '+n+' · '+(n==96?'1942':'1926'):'Sheet '+n+' · '+(f.set=='1950'?'1909/10, corrected c. 1950':'1909/10');nm.style.display='block';
-  clearTimeout(tagT);tagT=setTimeout(()=>{if(nm.className=='tag')nm.style.display='none'},2600);return}
+  const n=+String(f.id).replace(/\D/g,'');nm.className='tag';nm.textContent=n>=75?'Fort Thomas sheet '+n+' · '+(n==96?'1942':'1926'):'Sheet '+n+' · '+(f.set=='1950'?'1909/10, corrected c. 1950':'1909/10');nm.style.display='block';nm.style.opacity=1;
+  clearTimeout(tagT);tagT=setTimeout(()=>{if(nm.className=='tag'){nm.style.opacity=0;tagT=setTimeout(()=>{if(nm.className=='tag')nm.style.display='none'},550)}},2400);return}
  clearTimeout(tagT);tagKey=null;
- nm.className='';
+ nm.className='';nm.style.opacity=1;
  nm.textContent='No '+cur+' sheet covers this area'+(cur==ERAS[0]?'.':', and no older edition fills in. Nothing more will load here; try another year or pan.');nm.style.display='block'}
 m.on('moveend zoomend',()=>{sync();focusTop();noSheet()});
 function mark(){document.querySelectorAll('#b button').forEach(x=>x.classList.toggle('on',x.dataset.e==cur));document.getElementById('off').classList.toggle('on',!cur)}
