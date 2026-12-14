@@ -11,10 +11,11 @@ html,body,#m{height:100%;margin:0}body{font:14px/1.5 Lato,"Helvetica Neue",Arial
 #c button{margin:0 3px 3px 0;padding:5px 10px;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:var(--r);font:inherit;font-size:13px;cursor:pointer;transition:all .14s ease}
 #c button:hover{border-color:var(--accent);color:var(--accent)}#c button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #c input[type=range]{width:100%;accent-color:var(--accent)}#c label{display:block;font-size:13px;color:var(--text)}#c label input{accent-color:var(--accent);margin-right:6px}
+#sf{display:flex;gap:4px;margin:0 0 4px}#sq{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--border);border-radius:var(--r);font:inherit;font-size:13px}#sf button{margin:0}#sm{font-size:12px;color:var(--faint);min-height:0;margin-bottom:4px}
 #n{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.45}#n a{color:var(--accent)}
 #tg{float:right;margin:0 0 0 8px!important;width:28px;height:28px;padding:0!important;line-height:1;font-size:18px!important}#c.col{width:auto;padding:10px 12px}#c.col #cb,#c.col .sub{display:none}#c.col h1{margin:0;font-size:.95rem}.leaflet-pane.old{filter:grayscale(1) contrast(1.05)}#fb{font-size:12px;color:var(--accent);margin-top:6px;min-height:0}#fb i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px;border-radius:2px;background:#9a9a9a;border:1px solid #6e6e6e}.clean #m{background:#fff}.clean .leaflet-pane[class*=leaflet-e]{mix-blend-mode:multiply}.clean.hand .leaflet-pane[class*=leaflet-e]{mix-blend-mode:normal}
 .clean .leaflet-pane.old{filter:grayscale(1)}.clean .leaflet-s-pane{mix-blend-mode:multiply}.leaflet-control-attribution{font-size:10px}</style></head><body><div id="m"></div>
-<div id="c"><button id="tg" aria-label="Collapse panel" title="Collapse / expand">&minus;</button><h1>Sanborn Fire Insurance Maps</h1><div class="sub">Cincinnati urban core &amp; Northern Kentucky</div><div id="cb">
+<div id="c"><button id="tg" aria-label="Collapse panel" title="Collapse / expand">&minus;</button><h1>Sanborn Fire Insurance Maps</h1><div class="sub">Cincinnati urban core &amp; Northern Kentucky</div><div id="cb"><form id="sf" autocomplete="off"><input id="sq" type="search" placeholder="Find an address (e.g. 600 Vine St)" enterkeyhint="search"><button id="sg" type="submit">Go</button></form><div id="sm"></div>
 <h2>Cincinnati sheets</h2><span id="b"></span><button id="off">Off</button><div id="fb"></div>
 <h2>Northern Kentucky, 1909/10</h2><label><input type="checkbox" id="ny" autocomplete="off">Newport, Bellevue, Dayton</label>
 <h2>Sheet opacity</h2><input id="o" type="range" min="0" max="1" step=".05" value=".85">
@@ -70,6 +71,14 @@ const im=document.getElementById('im'),stb=document.getElementById('st');
 im.onclick=()=>{m.removeLayer(st);img.addTo(m);im.classList.add('on');stb.classList.remove('on')};
 stb.onclick=()=>{m.removeLayer(img);st.addTo(m);stb.classList.add('on');im.classList.remove('on')};
 document.getElementById('ny').onchange=e=>{kyOn=e.target.checked;if(kyOn)m.setView([39.092,-84.493],16);sync()};
+
+// Address search: OpenStreetMap Nominatim, biased to the Cincinnati / Northern Kentucky area. Present-day addresses (old house numbers were renumbered).
+let pin=null;
+document.getElementById('sf').onsubmit=async ev=>{ev.preventDefault();const q=document.getElementById('sq').value.trim(),msg=document.getElementById('sm');if(!q)return;msg.textContent='Searching…';
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&viewbox=-84.75,39.25,-84.25,38.95&q='+encodeURIComponent(/cincinnati|newport|covington|bellevue|dayton|ky|oh/i.test(q)?q:q+', Cincinnati'));
+  const j=await r.json();if(!j.length){msg.textContent='No match. Try adding a city.';return}
+  const a=j[0],ll=[+a.lat,+a.lon];m.setView(ll,17);if(pin)m.removeLayer(pin);pin=L.circleMarker(ll,{radius:8,color:'#fff',weight:2,fillColor:'#c0392b',fillOpacity:.9}).addTo(m).bindPopup(a.display_name.split(',').slice(0,3).join(','));pin.openPopup();msg.textContent=a.display_name.split(',').slice(0,3).join(',')}
+ catch(e){msg.textContent='Search failed (offline?).'}};
 let opPrev=.85;addEventListener('pageshow',ev=>{if(ev.persisted){document.getElementById('ny').checked=kyOn;document.getElementById('cl').checked=clean}});L.DomEvent.disableClickPropagation(document.getElementById('c'));L.DomEvent.disableScrollPropagation(document.getElementById('c'));
 document.getElementById('cl').onchange=e=>{clean=e.target.checked;
  if(clean){opPrev=op;op=.95}else op=opPrev;document.getElementById('o').value=op;kyL.forEach(x=>x.l.setOpacity(op));for(const k in pyr)pyr[k].setOpacity(op);
