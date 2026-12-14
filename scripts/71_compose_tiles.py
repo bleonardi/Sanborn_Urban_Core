@@ -51,6 +51,7 @@ def lut(key):
 P=48
 ER=int(os.environ.get('ER','18'))
 def feather_alpha(key,z,x,y,a):
+    er=max(1,int(round(ER*2**(z-17)))); bk=max(3,2*int(round(12*2**(z-17)))+1)
     big=np.zeros((512+2*P,512+2*P),np.float32); big[P:-P,P:-P]=a
     for dy in (-1,0,1):
         for dx in (-1,0,1):
@@ -62,8 +63,8 @@ def feather_alpha(key,z,x,y,a):
             ys0=max(ys.start,0); ys1=min(ys.stop,512+2*P); xs0=max(xs.start,0); xs1=min(xs.stop,512+2*P)
             if ys1<=ys0 or xs1<=xs0: continue
             big[ys0:ys1,xs0:xs1]=na[ys0-ys.start:ys1-ys.start,xs0-xs.start:xs1-xs.start]
-    big=cv2.erode(big,np.ones((2*ER+1,2*ER+1),np.uint8))   # trim the tinted/marked sheet margin
-    b=cv2.blur(cv2.blur(big,(25,25)),(25,25))[P:-P,P:-P]
+    big=cv2.erode(big,np.ones((2*er+1,2*er+1),np.uint8))   # trim the tinted/marked sheet margin
+    b=cv2.blur(cv2.blur(big,(bk,bk)),(bk,bk))[P:-P,P:-P]
     return a*np.clip((b-.62)/.34,0,1)
 def compose(era,sel,z,x,y):
     """Per edition: darkest-pixel (min) blend of overlapping sheets, so a blank-paper sheet never hides a neighbour's ink and nothing compounds darker.
@@ -95,7 +96,7 @@ if __name__=='__main__':
     if '--z' in sys.argv: zs=[int(v) for v in sys.argv[sys.argv.index('--z')+1].split(',')]; eras=[e for e in eras if e in ERAS]
     for e in eras:
         sel=pick(e); n=0
-        for z in [q for q in zs if q<=(17 if e=='1950' else 16)]:
+        for z in zs:
             coords=set()
             for s in sel:
                 for p in glob.glob(f'work/cinci_tiles/{s["key"]}/{z}/*/*.png'):

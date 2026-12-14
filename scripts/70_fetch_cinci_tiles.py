@@ -14,7 +14,6 @@ for era,vs in eras.items():
             if x[2]-x[0]>0.02 or x[3]-x[1]>0.02 or x[2]<W or x[0]>E or x[3]<S or x[1]>N: continue
             url=l['tiles'].replace(chr(92)+'u0026','&'); key=hashlib.md5(url.encode()).hexdigest()[:10]
             for z in ZS:
-                if z==17 and era!='1950': continue   # size budget: zoom 17 only for 1950
                 x0,y1=tile(x[0],x[1],z); x1,y0=tile(x[2],x[3],z)
                 for tx in range(x0,x1+1):
                     for ty in range(y0,y1+1):
