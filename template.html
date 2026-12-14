@@ -12,12 +12,13 @@ html,body,#m{height:100%;margin:0}body{font:14px/1.5 Lato,"Helvetica Neue",Arial
 #c button:hover{border-color:var(--accent);color:var(--accent)}#c button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #c input[type=range]{width:100%;accent-color:var(--accent)}#c label{display:block;font-size:13px;color:var(--text)}#c label input{accent-color:var(--accent);margin-right:6px}
 #n{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.45}#n a{color:var(--accent)}
-#tg{float:right;margin:0 0 0 8px!important;width:28px;height:28px;padding:0!important;line-height:1;font-size:18px!important}#c.col{width:auto;padding:10px 12px}#c.col #cb,#c.col .sub{display:none}#c.col h1{margin:0;font-size:.95rem}.leaflet-pane.old{filter:grayscale(1) contrast(1.05)}#fb{font-size:12px;color:var(--accent);margin-top:6px;min-height:0}#fb i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px;border-radius:2px;background:#9a9a9a;border:1px solid #6e6e6e}.clean #m{background:#fff}.clean .leaflet-pane[class*=leaflet-e]{mix-blend-mode:multiply}.clean .leaflet-pane.old{filter:grayscale(1)}.clean .leaflet-s-pane{mix-blend-mode:multiply}.leaflet-control-attribution{font-size:10px}</style></head><body><div id="m"></div>
+#tg{float:right;margin:0 0 0 8px!important;width:28px;height:28px;padding:0!important;line-height:1;font-size:18px!important}#c.col{width:auto;padding:10px 12px}#c.col #cb,#c.col .sub{display:none}#c.col h1{margin:0;font-size:.95rem}.leaflet-pane.old{filter:grayscale(1) contrast(1.05)}#fb{font-size:12px;color:var(--accent);margin-top:6px;min-height:0}#fb i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px;border-radius:2px;background:#9a9a9a;border:1px solid #6e6e6e}.clean #m{background:#fff}.clean .leaflet-pane[class*=leaflet-e]{mix-blend-mode:multiply}.clean.hand .leaflet-pane[class*=leaflet-e]{mix-blend-mode:normal}
+.clean .leaflet-pane.old{filter:grayscale(1)}.clean .leaflet-s-pane{mix-blend-mode:multiply}.leaflet-control-attribution{font-size:10px}</style></head><body><div id="m"></div>
 <div id="c"><button id="tg" aria-label="Collapse panel" title="Collapse / expand">&minus;</button><h1>Sanborn Fire Insurance Maps</h1><div class="sub">Cincinnati urban core &amp; Northern Kentucky</div><div id="cb">
 <h2>Cincinnati sheets</h2><span id="b"></span><button id="off">Off</button><div id="fb"></div>
-<h2>Northern Kentucky, 1909/10</h2><label><input type="checkbox" id="ny">Newport, Bellevue, Dayton</label>
+<h2>Northern Kentucky, 1909/10</h2><label><input type="checkbox" id="ny" autocomplete="off">Newport, Bellevue, Dayton</label>
 <h2>Sheet opacity</h2><input id="o" type="range" min="0" max="1" step=".05" value=".85">
-<h2>Base map</h2><button id="im">Satellite</button><button id="st" class="on">Streets</button><label style="margin-top:6px"><input type="checkbox" id="cl">Clean mode (draft): paper whitened, sheets blend</label>
+<h2>Base map</h2><button id="im">Satellite</button><button id="st" class="on">Streets</button><label style="margin-top:6px"><input type="checkbox" id="cl" autocomplete="off">Clean mode (draft): paper whitened, sheets blend</label>
 <div id="n">Zoom in to 14+ to see sheets. Where a year has no sheet, the newest older sheet fills in. Cincinnati sheets: <a href="https://oldinsurancemaps.net">OldInsuranceMaps.net</a> / Library of Congress. Kentucky sheets: University of Kentucky Libraries, georeferenced by hand; 70 sheets, some approximate. Covington not yet included.</div></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -42,14 +43,17 @@ const kyL=KY.map(([f,b,id])=>({f,t:null,b:L.latLngBounds([b[0],b[1]],[b[2],b[3]]
 let kyOn=false;
 function sync(){const v=m.getBounds().pad(.1),ok=m.getZoom()>=Z;
  for(const e in groups){groups[e].forEach(o=>{const w=act.has(o)&&ok&&v.intersects(o.b);if(w&&!m.hasLayer(o.l))o.l.addTo(m);else if(!w&&m.hasLayer(o.l))m.removeLayer(o.l)})}
- const tr=tier(m.getZoom());kyL.forEach(o=>{const w=kyOn&&ok&&v.intersects(o.b);if(w){if(o.t!==tr){o.l.setUrl(src(o.f,tr));o.t=tr}if(!m.hasLayer(o.l))o.l.addTo(m)}else if(m.hasLayer(o.l))m.removeLayer(o.l)})}
+ const tr=tier(m.getZoom());kyL.forEach(o=>{const w=kyOn&&ok&&v.intersects(o.b);if(w){if(o.t!==tr){const u=src(o.f,tr),want=tr;o.t=tr;if(!o.l._image||!m.hasLayer(o.l))o.l.setUrl(u);else{const im=new Image();im.onload=()=>{if(o.t===want&&src(o.f,want)===u)o.l.setUrl(u)};im.src=u}}if(!m.hasLayer(o.l))o.l.addTo(m)}else if(m.hasLayer(o.l))m.removeLayer(o.l)})}
 m.on('moveend zoomend',sync);
 function mark(){document.querySelectorAll('#b button').forEach(x=>x.classList.toggle('on',x.dataset.e==cur));document.getElementById('off').classList.toggle('on',!cur)}
 // Clean mode uses pre-rendered, whitened + feathered tile pyramids (one per era, older-edition fill-in already baked in, gray).
 const pyr={};function pyrLayer(e){if(!pyr[e])pyr[e]=L.tileLayer('tiles/cinci/'+e+'/{z}/{x}/{y}.webp',{pane:'e'+e,minZoom:Z,maxNativeZoom:e=='1950'?17:16,maxZoom:20,opacity:op,errorTileUrl:blank,keepBuffer:1,updateWhenIdle:true});return pyr[e]}
 function showClean(e){for(const k in pyr)if(k!=e&&m.hasLayer(pyr[k]))m.removeLayer(pyr[k]);if(e){const l=pyrLayer(e);l.setOpacity(op);if(!m.hasLayer(l))l.addTo(m)}
  ERAS.forEach(x=>m.getPane('e'+x).classList.remove('old'));document.getElementById('fb').innerHTML=e&&e!=ERAS[0]?'<i></i>Gray = older edition filling in':'';mark()}
-function show(e){cur=e;if(clean){act=new Set();sync();return showClean(e)}for(const k in pyr)if(m.hasLayer(pyr[k]))m.removeLayer(pyr[k]);act=e?pick(e):new Set();act.forEach(o=>o.l.setOpacity(op));
+const hz=e=>e=='1950'?18:17;  // past this zoom the pre-built clean tiles run out; show the full-size originals instead
+let mode=null;const useP=()=>clean&&cur&&m.getZoom()<hz(cur);
+m.on('zoomend',()=>{if(clean&&cur&&mode!==useP())show(cur)});
+function show(e){cur=e;mode=useP();document.body.classList.toggle('hand',clean&&!mode);if(mode){act=new Set();sync();return showClean(e)}for(const k in pyr)if(m.hasLayer(pyr[k]))m.removeLayer(pyr[k]);act=e?pick(e):new Set();act.forEach(o=>o.l.setOpacity(op));
  const old=new Set();ERAS.forEach(x=>{const used=e&&x!=e&&groups[x]&&groups[x].some(o=>act.has(o));m.getPane('e'+x).classList.toggle('old',!!used);if(used)old.add(x)});
  document.getElementById('fb').innerHTML=old.size?'<i></i>Gray = older edition filling in ('+[...old].join(', ')+')':'';mark();sync()}
 const b_=document.getElementById('b');Object.keys(D).forEach(e=>{const b=document.createElement('button');b.textContent=e;b.dataset.e=e;b.onclick=()=>show(e);b_.appendChild(b)});
@@ -59,7 +63,7 @@ const im=document.getElementById('im'),stb=document.getElementById('st');
 im.onclick=()=>{m.removeLayer(st);img.addTo(m);im.classList.add('on');stb.classList.remove('on')};
 stb.onclick=()=>{m.removeLayer(img);st.addTo(m);stb.classList.add('on');im.classList.remove('on')};
 document.getElementById('ny').onchange=e=>{kyOn=e.target.checked;if(kyOn)m.setView([39.092,-84.493],16);sync()};
-let opPrev=.85;
+let opPrev=.85;addEventListener('pageshow',ev=>{if(ev.persisted){document.getElementById('ny').checked=kyOn;document.getElementById('cl').checked=clean}});L.DomEvent.disableClickPropagation(document.getElementById('c'));L.DomEvent.disableScrollPropagation(document.getElementById('c'));
 document.getElementById('cl').onchange=e=>{clean=e.target.checked;
  if(clean){opPrev=op;op=.95}else op=opPrev;document.getElementById('o').value=op;kyL.forEach(x=>x.l.setOpacity(op));for(const k in pyr)pyr[k].setOpacity(op);
  document.body.classList.toggle('clean',clean);
