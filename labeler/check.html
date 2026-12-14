@@ -24,6 +24,7 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_L
 const streets=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:22,maxNativeZoom:16,pane:'shadowPane'}).addTo(m);
 const R=6378137,mx=(lo)=>R*lo*Math.PI/180,my=(la)=>R*Math.log(Math.tan(Math.PI/4+la*Math.PI/360));
 const ll=(x,y)=>[(2*Math.atan(Math.exp(y/R))-Math.PI/2)*180/Math.PI,x/R*180/Math.PI];
+if(/^#-?[\d.]+,-?[\d.]+,\d+/.test(location.hash)){const h=location.hash.slice(1).split(',');m.setView([+h[0],+h[1]],+h[2])}
 let S=[],RV={},sel=null,op=.7;const O={},T={};
 function bnd(s){const r=RV[s.id]||{},dx=r.dx||0,dy=r.dy||0,b=s.bounds;
  const [x0,y0,x1,y1]=[mx(b[0])+dx,my(b[1])+dy,mx(b[2])+dx,my(b[3])+dy];return [ll(x0,y0),ll(x1,y1)]}

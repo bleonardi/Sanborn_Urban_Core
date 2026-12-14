@@ -4,6 +4,9 @@ scans/
 work/*
 !work/newport1910_georef*.json
 !work/newport1910_overlays.json
+!work/newport1950_georef.json
+!work/newport1950_georef_east.json
+!work/newport1950_overlays.json
 !work/georef_review.json
 !work/key_fit.json
 work/*.bak*.json

@@ -14,5 +14,6 @@ for era,vs in eras.items():
     out[era]=L; print(era,len(L))
 import os
 ky=json.load(open('work/newport1910_overlays.json')) if os.path.exists('work/newport1910_overlays.json') else []
-html=open('template.html',encoding='utf8').read().replace('/*DATA*/',json.dumps(out,separators=(',',':'))).replace('/*KY*/',json.dumps(ky,separators=(',',':')))
+ky50=json.load(open('work/newport1950_overlays.json')) if os.path.exists('work/newport1950_overlays.json') else []
+html=open('template.html',encoding='utf8').read().replace('/*DATA*/',json.dumps(out,separators=(',',':'))).replace('/*KY*/',json.dumps(ky,separators=(',',':'))).replace('/*KY50*/',json.dumps(ky50,separators=(',',':')))
 open('index.html','w',encoding='utf8').write(html)

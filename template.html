@@ -12,18 +12,21 @@ html,body,#m{height:100%;margin:0}body{font:14px/1.5 Lato,"Helvetica Neue",Arial
 #c button:hover{border-color:var(--accent);color:var(--accent)}#c button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #c input[type=range]{width:100%;accent-color:var(--accent)}#c label{display:block;font-size:13px;color:var(--text)}#c label input{accent-color:var(--accent);margin-right:6px}
 #sf{display:flex;gap:4px;margin:0 0 4px}#sq{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--border);border-radius:var(--r);font:inherit;font-size:13px}#sf button{margin:0}#sm{font-size:12px;color:var(--faint);min-height:0;margin-bottom:4px}
+#nm{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:1000;background:rgba(255,255,255,.96);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 2px 10px rgba(0,0,0,.18);padding:8px 14px;font:13px/1.4 Lato,sans-serif;color:var(--text);max-width:80vw;text-align:center;display:none;pointer-events:none}
+@media(max-width:640px){#nm.tag{bottom:46px;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:2px 8px}}
+#nm.tag{padding:3px 10px;font-size:11.5px;background:rgba(255,255,255,.85);box-shadow:none;color:var(--muted,#555)}
 #n{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.45}#n a{color:var(--accent)}
 #tg{float:right;margin:0 0 0 8px!important;width:28px;height:28px;padding:0!important;line-height:1;font-size:18px!important}#c.col{width:auto;padding:10px 12px}#c.col #cb,#c.col .sub{display:none}#c.col h1{margin:0;font-size:.95rem}.leaflet-pane.old{filter:grayscale(1) contrast(1.05)}#fb{font-size:12px;color:var(--accent);margin-top:6px;min-height:0}#fb i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px;border-radius:2px;background:#9a9a9a;border:1px solid #6e6e6e}.clean #m{background:#fff}.clean .leaflet-pane[class*=leaflet-e]{mix-blend-mode:multiply}.clean.hand .leaflet-pane[class*=leaflet-e]{mix-blend-mode:normal}
 .clean .leaflet-pane.old{filter:grayscale(1)}.clean .leaflet-s-pane{mix-blend-mode:multiply}.leaflet-control-attribution{font-size:10px}</style></head><body><div id="m"></div>
-<div id="c"><button id="tg" aria-label="Collapse panel" title="Collapse / expand">&minus;</button><h1>Sanborn Fire Insurance Maps</h1><div class="sub">Cincinnati urban core &amp; Northern Kentucky</div><div id="cb"><form id="sf" autocomplete="off"><input id="sq" type="search" placeholder="Find an address (e.g. 600 Vine St)" enterkeyhint="search"><button id="sg" type="submit">Go</button></form><div id="sm"></div>
+<div id="nm" role="status" aria-live="polite"></div><div id="c"><button id="tg" aria-label="Collapse panel" title="Collapse / expand">&minus;</button><h1>Sanborn Fire Insurance Maps</h1><div class="sub">Cincinnati urban core &amp; Northern Kentucky</div><div id="cb"><form id="sf" autocomplete="off"><input id="sq" type="search" placeholder="Find an address (e.g. 600 Vine St)" enterkeyhint="search"><button id="sg" type="submit">Go</button></form><div id="sm"></div>
 <h2>Cincinnati sheets</h2><span id="b"></span><button id="off">Off</button><div id="fb"></div>
-<h2>Northern Kentucky, 1909/10</h2><label><input type="checkbox" id="ny" autocomplete="off">Newport, Bellevue, Dayton</label>
+<h2>Northern Kentucky</h2><div class="sub" style="margin:0">Newport, Bellevue, Dayton follow the year: 1909/10 sheets for 1904&ndash;1934, 1950 sheets for 1950.</div>
 <h2>Sheet opacity</h2><input id="o" type="range" min="0" max="1" step=".05" value=".85">
 <h2>Base map</h2><button id="im">Satellite</button><button id="st" class="on">Streets</button><label style="margin-top:6px"><input type="checkbox" id="cl" autocomplete="off" checked>Clean mode: paper whitened, sheets blend (switches to the original scans when zoomed in)</label>
 <div id="n">Zoom in to 14+ to see sheets. Where a year has no sheet, the newest older sheet fills in. Cincinnati sheets: <a href="https://oldinsurancemaps.net">OldInsuranceMaps.net</a> / Library of Congress. Kentucky sheets: University of Kentucky Libraries, georeferenced by hand; 70 sheets, some approximate. Covington not yet included.</div></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const D=/*DATA*/;const KY=/*KY*/;
+const D=/*DATA*/;const KY=/*KY*/;const KY50=/*KY50*/;
 const m=L.map('m',{maxZoom:20}).setView([39.108,-84.525],15);
 const img=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
 const st=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:'Esri'}).addTo(m);
@@ -39,12 +42,13 @@ function covered(o,U){let n=0,tot=25;const s=o.b.getSouthWest(),nn=o.b.getNorthE
  for(let i=0;i<5;i++)for(let j=0;j<5;j++){const p=L.latLng(s.lat+(nn.lat-s.lat)*(i+.5)/5,s.lng+(nn.lng-s.lng)*(j+.5)/5);if(U.some(u=>u.b.contains(p)))n++}return n/tot}
 function pick(e){const A=new Set(),U=[];for(let i=ERAS.indexOf(e);i>=0;i--){const add=[];ensure(ERAS[i]).forEach(o=>{if(i==ERAS.indexOf(e)||covered(o,U)<.5){A.add(o);add.push(o)}});U.push(...add)}return A}
 const tier=z=>z<=15?'lo':z<=17?'mid':'hi';
-const src=(f,tr)=>f.replace('newport1910/','newport1910/'+(clean?'clean/':'')+(tr=='hi'?'':tr+'/'));
-const kyL=KY.map(([f,b,id])=>({id,f,t:null,b:L.latLngBounds([b[0],b[1]],[b[2],b[3]]),l:L.imageOverlay(f,[[b[0],b[1]],[b[2],b[3]]],{pane:'s',opacity:op,zIndex:id==14?1:2})}));
-let kyOn=false;
+const src=(f,tr)=>f.replace(/newport(1910|1950)\//,'newport$1/'+(clean?'clean/':'')+(tr=='hi'?'':tr+'/'));
+const kyL=[...KY.map(r=>[r,'1910']),...KY50.map(r=>[r,'1950'])].map(([[f,b,id],set])=>({id,set,f,t:null,b:L.latLngBounds([b[0],b[1]],[b[2],b[3]]),l:L.imageOverlay(f,[[b[0],b[1]],[b[2],b[3]]],{pane:'s',opacity:op,zIndex:id==14?1:2})}));
+let kyOn=true;let tagKey=null,tagT=0;const kon=o=>o.set==='1950'&&+o.id>=75?(cur=='1950'||(cur=='1934'&&+o.id!=96)):o.set===kset();   // Fort Thomas (1926; 96 = 1942): 1934 + 1950
+const kset=()=>!cur||cur=='1891'?null:(cur=='1950'?'1950':'1910');   // Kentucky edition follows the era: 1909/10 for 1904-1934, 1950 for 1950
 function sync(){const v=m.getBounds().pad(.1),ok=m.getZoom()>=Z;
  for(const e in groups){groups[e].forEach(o=>{const w=act.has(o)&&ok&&v.intersects(o.b);if(w&&!m.hasLayer(o.l))o.l.addTo(m);else if(!w&&m.hasLayer(o.l))m.removeLayer(o.l)})}
- const tr=tier(m.getZoom());kyL.forEach(o=>{const w=kyOn&&ok&&v.intersects(o.b);if(w){if(o.t!==tr){const u=src(o.f,tr),want=tr;o.t=tr;if(!o.l._image||!m.hasLayer(o.l))o.l.setUrl(u);else{const im=new Image();im.onload=()=>{if(o.t===want&&src(o.f,want)===u)o.l.setUrl(u)};im.src=u}}if(!m.hasLayer(o.l))o.l.addTo(m)}else if(m.hasLayer(o.l))m.removeLayer(o.l)})}
+ const tr=tier(m.getZoom());kyL.forEach(o=>{const w=kyOn&&ok&&kon(o)&&v.intersects(o.b);if(w){if(o.t!==tr){const u=src(o.f,tr),want=tr;o.t=tr;if(!o.l._image||!m.hasLayer(o.l))o.l.setUrl(u);else{const im=new Image();im.onload=()=>{if(o.t===want&&src(o.f,want)===u)o.l.setUrl(u)};im.src=u}}if(!m.hasLayer(o.l))o.l.addTo(m)}else if(m.hasLayer(o.l))m.removeLayer(o.l)})}
 // Focus: the sheet under the screen centre is raised above its neighbours (original-scan view only; clean tiles are pre-merged).
 let fcC=null,fcK=null;const kz=o=>o.id==14?1:2;
 function focusTop(){const c=m.getCenter();let b=null,bd=1e9,kb=null,kd=1e9;
@@ -52,25 +56,38 @@ function focusTop(){const c=m.getCenter();let b=null,bd=1e9,kb=null,kd=1e9;
  kyL.forEach(o=>{if(!m.hasLayer(o.l)||!o.b.contains(c))return;const k=o.b.getCenter(),d=(k.lat-c.lat)**2+(k.lng-c.lng)**2;if(d<kd){kd=d;kb=o}});
  if(b!==fcC){if(fcC&&fcC.l.setZIndex)fcC.l.setZIndex(1);if(b)b.l.setZIndex(5);fcC=b}
  if(kb!==fcK){if(fcK)fcK.l.setZIndex(kz(fcK));if(kb)kb.l.setZIndex(5);fcK=kb}}
-m.on('moveend zoomend',()=>{sync();focusTop()});
+
+// 'No sheet here' notice: the chosen edition has no sheet (nor an older fill-in) under the current view, so there is nothing to wait for.
+function noSheet(){const nm=document.getElementById('nm');
+ if(!cur||m.getZoom()<Z){nm.style.display='none';return}
+ const v=m.getBounds();let any=false;pick(cur).forEach(o=>{if(!any&&o.b.intersects(v))any=true});
+ kyL.forEach(o=>{if(!any&&kon(o)&&o.b.intersects(v))any=true});
+ if(any){const f=fcK&&kyOn&&kon(fcK)?fcK:null;
+  if(!f){tagKey=null;if(nm.className=='tag')nm.style.display='none';return}
+  const key=f.id+'|'+f.set+'|'+cur;if(key===tagKey)return;tagKey=key;   // tag only when the sheet or era changes, then fades after a moment
+  const n=+String(f.id).replace(/\D/g,'');nm.className='tag';nm.textContent=n>=75?'Fort Thomas sheet '+n+' · '+(n==96?'1942':'1926'):'Sheet '+n+' · '+(f.set=='1950'?'1909/10, corrected c. 1950':'1909/10');nm.style.display='block';
+  clearTimeout(tagT);tagT=setTimeout(()=>{if(nm.className=='tag')nm.style.display='none'},2600);return}
+ clearTimeout(tagT);tagKey=null;
+ nm.className='';
+ nm.textContent='No '+cur+' sheet covers this area'+(cur==ERAS[0]?'.':', and no older edition fills in. Nothing more will load here; try another year or pan.');nm.style.display='block'}
+m.on('moveend zoomend',()=>{sync();focusTop();noSheet()});
 function mark(){document.querySelectorAll('#b button').forEach(x=>x.classList.toggle('on',x.dataset.e==cur));document.getElementById('off').classList.toggle('on',!cur)}
 // Clean mode uses pre-rendered, whitened + feathered tile pyramids (one per era, older-edition fill-in already baked in, gray).
 const pyr={};function pyrLayer(e){if(!pyr[e])pyr[e]=L.tileLayer('tiles/cinci/'+e+'/{z}/{x}/{y}.webp',{pane:'e'+e,minZoom:Z,maxNativeZoom:17,maxZoom:20,opacity:op,errorTileUrl:blank,keepBuffer:1,updateWhenIdle:true});return pyr[e]}
 function showClean(e){for(const k in pyr)if(k!=e&&m.hasLayer(pyr[k]))m.removeLayer(pyr[k]);if(e){const l=pyrLayer(e);l.setOpacity(op);if(!m.hasLayer(l))l.addTo(m)}
- ERAS.forEach(x=>m.getPane('e'+x).classList.remove('old'));document.getElementById('fb').innerHTML=e&&e!=ERAS[0]?'<i></i>Gray = older edition filling in':'';mark()}
+ ERAS.forEach(x=>m.getPane('e'+x).classList.remove('old'));document.getElementById('fb').innerHTML=e&&e!=ERAS[0]?'<i></i>Gray = older edition filling in':'';mark();noSheet()}
 const hz=e=>18;  // past this zoom the pre-built clean tiles run out; show the full-size originals instead
 let mode=null;const useP=()=>clean&&cur&&m.getZoom()<hz(cur);
 m.on('zoomend',()=>{if(clean&&cur&&mode!==useP())show(cur)});
 function show(e){cur=e;mode=useP();document.body.classList.toggle('hand',clean&&!mode);if(mode){act=new Set();sync();return showClean(e)}for(const k in pyr)if(m.hasLayer(pyr[k]))m.removeLayer(pyr[k]);act=e?pick(e):new Set();act.forEach(o=>o.l.setOpacity(op));
  const old=new Set();ERAS.forEach(x=>{const used=e&&x!=e&&groups[x]&&groups[x].some(o=>act.has(o));m.getPane('e'+x).classList.toggle('old',!!used);if(used)old.add(x)});
- document.getElementById('fb').innerHTML=old.size?'<i></i>Gray = older edition filling in ('+[...old].join(', ')+')':'';mark();sync()}
+ document.getElementById('fb').innerHTML=old.size?'<i></i>Gray = older edition filling in ('+[...old].join(', ')+')':'';mark();sync();noSheet()}
 const b_=document.getElementById('b');Object.keys(D).forEach(e=>{const b=document.createElement('button');b.textContent=e;b.dataset.e=e;b.onclick=()=>show(e);b_.appendChild(b)});
 document.getElementById('off').onclick=()=>show(null);
 const o=document.getElementById('o');o.oninput=()=>{op=+o.value;for(const k in pyr)pyr[k].setOpacity(op);act.forEach(x=>x.l.setOpacity(op));kyL.forEach(x=>x.l.setOpacity(op))};
 const im=document.getElementById('im'),stb=document.getElementById('st');
 im.onclick=()=>{m.removeLayer(st);img.addTo(m);im.classList.add('on');stb.classList.remove('on')};
 stb.onclick=()=>{m.removeLayer(img);st.addTo(m);stb.classList.add('on');im.classList.remove('on')};
-document.getElementById('ny').onchange=e=>{kyOn=e.target.checked;if(kyOn)m.setView([39.092,-84.493],16);sync()};
 
 // Address search: OpenStreetMap Nominatim, biased to the Cincinnati / Northern Kentucky area. Present-day addresses (old house numbers were renumbered).
 let pin=null;
@@ -79,14 +96,13 @@ document.getElementById('sf').onsubmit=async ev=>{ev.preventDefault();const q=do
   const j=await r.json();if(!j.length){msg.textContent='No match. Try adding a city.';return}
   const a=j[0],ll=[+a.lat,+a.lon];m.setView(ll,17);if(pin)m.removeLayer(pin);pin=L.circleMarker(ll,{radius:8,color:'#fff',weight:2,fillColor:'#c0392b',fillOpacity:.9}).addTo(m).bindPopup(a.display_name.split(',').slice(0,3).join(','));pin.openPopup();msg.textContent=a.display_name.split(',').slice(0,3).join(',')}
  catch(e){msg.textContent='Search failed (offline?).'}};
-let opPrev=.85;addEventListener('pageshow',ev=>{if(ev.persisted){document.getElementById('ny').checked=kyOn;document.getElementById('cl').checked=clean}});L.DomEvent.disableClickPropagation(document.getElementById('c'));L.DomEvent.disableScrollPropagation(document.getElementById('c'));
+let opPrev=.85;addEventListener('pageshow',ev=>{if(ev.persisted){document.getElementById('cl').checked=clean}});L.DomEvent.disableClickPropagation(document.getElementById('c'));L.DomEvent.disableScrollPropagation(document.getElementById('c'));
 document.getElementById('cl').onchange=e=>{clean=e.target.checked;
  if(clean){opPrev=op;op=.95}else op=opPrev;document.getElementById('o').value=op;kyL.forEach(x=>x.l.setOpacity(op));for(const k in pyr)pyr[k].setOpacity(op);
  document.body.classList.toggle('clean',clean);
  for(const k in groups){groups[k].forEach(o=>{if(m.hasLayer(o.l))m.removeLayer(o.l)});delete groups[k]}
  kyL.forEach(o=>o.t=null);show(cur)};
 show('1950');
-if(/[?&]ny/.test(location.search)){const c=document.getElementById('ny');c.checked=true;c.dispatchEvent(new Event('change'))}
 if(/^#-?[\d.]+,-?[\d.]+,\d+/.test(location.hash)){const h=location.hash.slice(1).split(',');m.setView([+h[0],+h[1]],+h[2])}
 const cEl=document.getElementById('c'),tg=document.getElementById('tg');
 function setCol(v){cEl.classList.toggle('col',v);tg.innerHTML=v?'+':'&minus;';tg.setAttribute('aria-label',v?'Expand panel':'Collapse panel');try{localStorage.setItem('sanbornCol',v?'1':'0')}catch(e){}}

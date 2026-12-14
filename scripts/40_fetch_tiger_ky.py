@@ -1,6 +1,8 @@
 """Fetch TIGERweb road lines for Newport/Bellevue/Dayton/Covington area -> work/osm/ky_tiger.json (same format as newport_tiger.json)."""
 import json, urllib.request, urllib.parse, sys
-BB=(-84.56,39.06,-84.42,39.135)
+import os
+BB=tuple(float(v) for v in os.environ['BB'].split(',')) if 'BB' in os.environ else (-84.56,39.06,-84.42,39.135)
+OUT=os.environ.get('OUT','work/osm/ky_tiger.json')
 out=[]
 for layer in (6,7,8):
     off=0
@@ -19,4 +21,4 @@ for layer in (6,7,8):
         print(layer,off,len(fs),flush=True)
         if len(fs)<1000 and not d.get('exceededTransferLimit'): break
         off+=len(fs)
-json.dump(out,open('work/osm/ky_tiger.json','w')); print(len(out))
+json.dump(out,open(OUT,'w')); print(len(out))

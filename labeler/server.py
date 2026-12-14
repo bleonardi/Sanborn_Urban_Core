@@ -26,9 +26,12 @@ class H(SimpleHTTPRequestHandler):
             G={}
             for f in ('work/newport1910_georef.json','work/newport1910_georef_south.json','work/newport1910_georef_extra.json','work/newport1910_georef_fit.json'):
                 if os.path.exists(f): G.update({str(k):v for k,v in json.load(open(f)).items()})
+            E={}
+            if os.path.exists('work/newport1950_georef_east.json'): E={str(k):v for k,v in json.load(open('work/newport1950_georef_east.json')).items()}
+            G.update(E)
             out=[]
             for k,v in sorted(G.items(),key=lambda kv:int(kv[0])):
-                b='overlay/newport1910/s%04d'%int(k); ext='webp' if os.path.exists(b+'.webp') else 'png'
+                b=('overlay/newport1950/s%04d' if k in E else 'overlay/newport1910/s%04d')%int(k); ext='webp' if os.path.exists(b+'.webp') else 'png'
                 out.append(dict(id=int(k),url='/%s.%s?v=%d'%(b,ext,int(os.path.getmtime(b+'.'+ext))),bounds=v['bounds'],approx=bool(v.get('approx')),score=v.get('score')))
             rv=json.load(open('work/georef_review.json')) if os.path.exists('work/georef_review.json') else {}
             return self.js({'sheets':out,'review':rv})
