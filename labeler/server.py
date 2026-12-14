@@ -23,6 +23,13 @@ class H(SimpleHTTPRequestHandler):
         elif p=='/check/' or p=='/check': self.path='/labeler/check.html'
         elif p=='/api/sheets':
             import os
+            if 'set=1950' in self.path:   # 1950 set (all sheets incl. baked east ones); nudges saved separately in work/georef_review_1950.json
+                G5=json.load(open('work/newport1950_georef.json')); out=[]
+                for k,v in sorted(G5.items(),key=lambda kv:int(kv[0])):
+                    b='overlay/newport1950/s%04d'%int(k); ext='webp' if os.path.exists(b+'.webp') else 'png'
+                    out.append(dict(id=int(k),url='/%s.%s?v=%d'%(b,ext,int(os.path.getmtime(b+'.'+ext))),bounds=v['bounds'],approx=bool(v.get('approx')),score=v.get('score')))
+                rv=json.load(open('work/georef_review_1950.json')) if os.path.exists('work/georef_review_1950.json') else {}
+                return self.js({'sheets':out,'review':rv})
             G={}
             for f in ('work/newport1910_georef.json','work/newport1910_georef_south.json','work/newport1910_georef_extra.json','work/newport1910_georef_fit.json'):
                 if os.path.exists(f): G.update({str(k):v for k,v in json.load(open(f)).items()})
@@ -44,7 +51,7 @@ class H(SimpleHTTPRequestHandler):
     def do_POST(self):
         if urlparse(self.path).path=='/api/review':
             d=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-            with lock: json.dump(d,open('work/georef_review.json','w'),indent=1)
+            with lock: json.dump(d,open('work/georef_review_1950.json' if 'set=1950' in self.path else 'work/georef_review.json','w'),indent=1)
             return self.js({'ok':1})
         if urlparse(self.path).path=='/api/label':
             d=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
